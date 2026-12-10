@@ -1,0 +1,49 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: crfms
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/crfms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USER:crfms}
+    password: ${DB_PASSWORD:crfmspass}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update          # schema.sql creates tables; Hibernate only fills any gaps
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  sql:
+    init:
+      mode: always              # runs schema.sql then seed.sql on every start (both are idempotent)
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:seed.sql
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  # NOTE: demo secret only - override with the JWT_SECRET environment variable outside a demo.
+  jwt:
+    secret: ${JWT_SECRET:driveeasy-crfms-demo-secret-key-change-me-0123456789abcdef}
+    access-ttl-minutes: 15
+    refresh-ttl-days: 7
+  upload-dir: ${UPLOAD_DIR:uploads}
+  cors-origins: http://localhost:5173,http://localhost:8080
+
+# Billing rules (Rs) - configurable, read by BillingProperties
+billing:
+  driver-per-day: 1500
+  late-fine-per-hour: 200
+  fuel-per-ten-percent: 280
+  extra-km-rate: 25
+  free-km-per-day: 200
+  damage-flat: 5000
+  different-branch-fee: 2000
+  deposit-rate: 0.5

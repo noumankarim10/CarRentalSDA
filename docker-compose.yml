@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: crfms-mysql
+    environment:
+      MYSQL_DATABASE: crfms
+      MYSQL_USER: crfms
+      MYSQL_PASSWORD: crfmspass
+      MYSQL_ROOT_PASSWORD: rootpass
+      TZ: UTC
+    ports:
+      - "3306:3306"
+    volumes:
+      - crfms-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ucrfms", "-pcrfmspass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  crfms-data:
